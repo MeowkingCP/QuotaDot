@@ -158,18 +158,55 @@ struct ProviderLogo: View {
             if let image = providerImage {
                 Image(nsImage: image)
                     .resizable()
-                    .renderingMode(provider.providerId.lowercased() == "claude" ? .template : .original)
-                    .foregroundStyle(provider.accent)
+                    .renderingMode(.original)
                     .scaledToFit()
+                    .frame(width: opticalSize, height: opticalSize)
+            } else {
+                Image(systemName: "sparkles")
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(provider.accent)
             }
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
     }
 
+    private var opticalSize: CGFloat {
+        provider.providerId.lowercased() == "kimi" ? size * 0.805 : size
+    }
+
     private var providerImage: NSImage? {
-        let name = provider.providerId.lowercased() == "claude" ? "claude-official" : "codex-official"
+        let name: String
+        switch provider.providerId.lowercased() {
+        case "codex": name = "codex-official"
+        case "claude": name = "claude-official"
+        case "kimi": name = "kimi-official"
+        default: return nil
+        }
         guard let url = QuotaResourceBundle.current.url(forResource: name, withExtension: "png") else { return nil }
         return NSImage(contentsOf: url)
+    }
+}
+
+struct KimiProviderMark: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image(nsImage: officialImage)
+            .resizable()
+            .renderingMode(.original)
+            .scaledToFit()
+            .frame(width: size * 0.805, height: size * 0.805)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.805 * 0.24, style: .continuous))
+            .frame(width: size, height: size)
+    }
+
+    private var officialImage: NSImage {
+        guard let url = QuotaResourceBundle.current.url(forResource: "kimi-official", withExtension: "png"),
+              let image = NSImage(contentsOf: url) else {
+            return NSImage()
+        }
+        return image
     }
 }
